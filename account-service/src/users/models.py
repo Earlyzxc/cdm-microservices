@@ -41,7 +41,7 @@ class User(Base):
     )
 
     __table_args__ = (
-        CheckConstraint(r"username ~ '^[a-z0-9_]{3,20}$'", name="username_format"),
+        CheckConstraint(r"username ~ '^(?=.{3,20}$)[a-z0-9]+(_[a-z0-9]+)?$'",name="username_format",),
         CheckConstraint(r"phone_number ~ '^\+639[0-9]{9}$'", name="phone_format"),
         CheckConstraint(r"student_number ~ '^[0-9]{2}-[0-9]{5}$'", name="student_number_format"),
         CheckConstraint(r"school_email ~ '^[a-z0-9._-]+@pnm\.edu\.ph$'", name="school_email_format"),
