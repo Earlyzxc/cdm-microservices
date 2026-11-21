@@ -5,7 +5,7 @@ from sqlalchemy import create_engine, pool
 
 from src.core.base import Base
 from src.core.config import settings
-from src.users import models as users_models  # noqa: F401
+from src.account import models as users_models  # noqa: F401
 from src.verification import models as verification_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
