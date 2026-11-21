@@ -1,7 +1,7 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.exceptions.api_exception import APIException
+from src.account.exceptions import UserAlreadyExistsError
 from src.account.models import User
 from src.account.schemas import UserRegister
 from src.core.security import hash_password
@@ -20,10 +20,7 @@ async def register_user(session: AsyncSession, data: UserRegister) -> User:
 
     except IntegrityError as exc:
         await session.rollback()
-        raise APIException(
-            status_code=409,
-            message="Username or phone number already in use"
-        ) from exc
+        raise UserAlreadyExistsError from exc
 
     await session.refresh(user)
     return user
