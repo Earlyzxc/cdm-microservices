@@ -1,7 +1,6 @@
 import uuid
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 
-
 class UserRegister(BaseModel):
     username: str = Field(min_length=3, max_length=20, pattern=r"^[a-z0-9]+(_[a-z0-9]+)?$")
     password: str = Field(min_length=8, max_length=64)
@@ -18,7 +17,6 @@ class UserRegister(BaseModel):
         if isinstance(v, str):
             v = v.replace(" ", "").replace("-","")
         return v
-
 
 class UserLogin(BaseModel):
     username: str = Field(min_length=3, max_length=20)
@@ -37,4 +35,8 @@ class UserResponse(BaseModel):
 
 class Token(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(min_length=1, max_length=200)
