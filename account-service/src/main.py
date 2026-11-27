@@ -10,13 +10,14 @@ from src.core.config import settings
 from src.exceptions.handlers import register_exception_handlers
 
 from src.account.router import router as users_router
+from src.verification.router import router as verification_router
 
 app = FastAPI()
 
 register_exception_handlers(app)
 
 app.include_router(users_router, prefix="/api/account", tags=["users"])
-
+app.include_router(verification_router, prefix="/api/verification", tags=["verification"])
 #check database connection
 @app.get("/health/db")
 async def health_db(db: Session = Depends(get_db)):
