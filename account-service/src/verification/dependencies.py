@@ -26,4 +26,4 @@ async def read_image(file: UploadFile) -> bytes:
 
 @lru_cache
 def get_student_number_extractor() -> StudentNumberExtractor:
-    return FakeExtractor() if settings.use_fake_matcher else TesseractExtractor()
+    return FakeExtractor() if settings.use_fake_extractor else TesseractExtractor()
