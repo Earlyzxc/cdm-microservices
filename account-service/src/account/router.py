@@ -20,6 +20,10 @@ async def login(data: UserLogin, session: AsyncSession = Depends(get_db)):
      user = await login_user(session, data)
      return Token(access_token=create_access_token(user.id), refresh_token=await issue_refresh_token(session, user.id))
 
+@router.get("/me", response_model=UserResponse)
+async def me(user: User = Depends(get_current_user)):
+     return user
+
 @router.post("/refresh", response_model=Token)
 async def refresh(data: RefreshRequest, session: AsyncSession = Depends(get_db)):
      user_id, refresh_token = await rotate_refresh_token(
@@ -40,4 +44,3 @@ async def logout_all(
     session: AsyncSession = Depends(get_db),
 ):
      await revoke_all_refresh_tokens(session, user.id)
-     
