@@ -46,5 +46,5 @@ class UserVerification(Base):
         CheckConstraint(
             r"student_number ~ '^[0-9]{2}-[0-9]{5}$'", name="student_number_format"
             ),
-        Index("ix_id_verification_user_id_created_at", "user_id", "created_at")
+        Index("ix_id_verifications_user_id_created_at", "user_id", "created_at")
 )
