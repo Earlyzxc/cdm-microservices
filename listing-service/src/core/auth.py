@@ -1,0 +1,36 @@
+import uuid, jwt
+from dataclasses import dataclass
+
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from src.core.config import settings
+from src.listing.exceptions import InvalidTokenError
+
+bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass(frozen=True)
+class CurrentUser:
+    id: uuid.UUID
+    id_verified: bool
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> CurrentUser:
+    if credentials is None:
+        raise InvalidTokenError()
+    
+    try:
+        payload = jwt.decode(
+            credentials.credentials,
+            settings.secret_key, 
+            algorithms=[settings.algorithm],
+        )
+        return CurrentUser(
+            id=uuid.UUID(payload["sub"]),
+            id_verified=bool(payload.get("id_verified", False)),
+        )
+    except (jwt.PyJWTError, KeyError, ValueError) as exc:
+        raise InvalidTokenError() from exc
