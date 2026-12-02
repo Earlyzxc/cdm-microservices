@@ -1,4 +1,5 @@
-import re
+import uuid, re
+from datetime import datetime
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 from decimal import Decimal
@@ -30,3 +31,43 @@ class ListingCreate(BaseModel):
             raise ValueError("Description contains invalid characters")
         v = re.sub(r"\n{3,}", "\n\n", v.strip())
         return v or None
+
+class ListingMediaOut(BaseModel):
+    position: int
+    url: str 
+
+class ListingSummaryOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    price: Decimal
+    category: str
+    condition: str
+    posted_at: datetime
+    cover_url: str 
+    
+class ListingOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    price: Decimal
+    description: str | None
+    category: str
+    condition: str
+    posted_at: datetime
+    images: list[ListingMediaOut]
+
+class ListingOwnerOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    description: str | None
+    price: Decimal
+    category: str
+    condition: str
+    status: str
+    reject_reason: str | None
+    posted_at: datetime | None
+    created_at: datetime
+    images: list[ListingMediaOut]
+
+class ListingsOut(BaseModel):
+    items: list[ListingSummaryOut]
+    next_cursor: str | None
