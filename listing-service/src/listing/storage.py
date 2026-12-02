@@ -56,6 +56,12 @@ class B2ImageStore:
             self._uploader.put_object,
             Bucket=settings.b2_bucket_quarantine, Key=key, Body=data, Content_type=content_type, 
         )
+    # Delete Image
+    async def delete(self, key: str) -> None:
+        await asyncio.to_thread(
+            self._uploader.delete_object,
+            Bucket=settings.b2_bucket_quarantine, Key=key,
+        )
 
     def url(self, key:str, expires: int = 3600) -> str:
         return self._reader.generate_presigned_url(
