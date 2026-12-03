@@ -27,7 +27,7 @@ class UserLogin(BaseModel):
     def normalize_username(cls, v):
         return v.strip().lower() if isinstance(v, str) else v
     
-class UserResponse(BaseModel):
+class UserOut(BaseModel):
     id: uuid.UUID
     username: str
     verification_level: str
