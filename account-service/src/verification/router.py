@@ -9,10 +9,11 @@ from src.verification.dependencies import get_face_matcher, read_image, get_stud
 from src.verification.extractor import StudentNumberExtractor
 from src.verification.matcher import FaceMatcher
 from src.verification.service import submit_id_verification, get_verification_status
-from src.verification.schemas import VerificationResponse, VerificationStatusResponse
+from src.verification.schemas import VerificationOut, VerificationStatusOut
+
 router = APIRouter()
 
-@router.post("/id", response_model=VerificationResponse, status_code=status.HTTP_200_OK)
+@router.post("/id", response_model=VerificationOut, status_code=status.HTTP_200_OK)
 async def submit_id(
     id_image: UploadFile = File(...),
     selfie: UploadFile = File(...),
@@ -26,6 +27,6 @@ async def submit_id(
 
     return await submit_id_verification( session, user, id_bytes, selfie_bytes, matcher, extractor)
 
-@router.get("/status", response_model=VerificationStatusResponse)
+@router.get("/status", response_model=VerificationStatusOut)
 async def verification_status(session: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     return await get_verification_status(session,user)
