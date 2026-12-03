@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pwdlib import PasswordHash
 
 from src.core.config import settings
+from src.account.models import User
 
 _hasher = PasswordHash.recommended()
 
@@ -14,11 +15,12 @@ async def hash_password(password: str) -> str:
 async def verify_password(password: str, hashed: str) -> bool:
     return await asyncio.to_thread(_hasher.verify, password, hashed)
 
-def create_access_token(user_id: uuid.UUID) -> str:
+def create_access_token(user: User) -> str:
     now = datetime.now(timezone.utc)
     payload = {
-        "sub": str(user_id),
+        "sub": str(user.id),
         "iat": now,
+        "id_verified": user.id_verified_at is not None,
         "exp": now + timedelta(settings.access_token_expire_minutes),
     }
     return jwt.encode(payload, settings.secret_key, algorithm = settings.algorithm)
