@@ -1,0 +1,94 @@
+import base64, uuid
+from datetime import datetime
+
+from sqlalchemy import select, tuple_
+from sqlalchemy.orm import selectinload
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.listing.models import Listing, ListingMedia, Category
+from src.listing.storage import ImageStore
+from src.listing.schemas import ListingsOut
+from src.listing.mappers import to_summary
+from src.exceptions.base import BadRequestError
+
+async def create_listing(
+        session: AsyncSession,
+        store: ImageStore,
+        seller_id: uuid.UUID,
+        data: dict,
+        images: list[bytes]
+) -> Listing:
+    category = await session.scalar(
+        select(Category).where(Category.slug == data["category"], Category.is_active.is_(True))
+    )
+
+    if category is None:
+        raise BadRequestError("Uknown Category")
+
+    listing_id = uuid.uuid4()
+    keys: list[str] = []
+
+    try:
+        for img in images:
+            key = f"listings/{listing_id}/{uuid.uuid4()}.jpg"
+            await store.put(key, img, "image/jpeg")
+            keys.append(key)
+
+        listing = Listing(id=listing_id, seller_id=seller_id, **data)
+        listing.media = [
+            ListingMedia(storage_key=k, position=i) for i, k in enumerate(keys)
+        ]
+        session.add(listing)
+        await session.commit()
+
+    except Exception:
+        await session.rollback()
+        for key in keys: # Don't leave orphans in quarantine                
+            try:
+                await store.delete(key)
+            except Exception:
+                pass    # Cleanup must not mask the original error
+        raise
+
+    result = await session.execute(
+        select(Listing)
+        .where(Listing.id == listing_id)
+        .options(selectinload(Listing.media))
+    )
+    return result.scalar_one()
+    
+
+
+def encode_cursor(posted_at: datetime, id_: uuid.UUID) -> str:
+    return base64.urlsafe_b64encode(f"{posted_at.isoformat()}|{id_}".encode()).decode()
+
+def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
+    try: # Timestamp and id
+        ts, id_ = base64.urlsafe_b64decode(cursor.encode()).decode().split("|")
+        return datetime.fromisoformat(ts), uuid.UUID(id_)
+    except Exception as exc:
+        raise BadRequestError("Invalid cursor") from exc
+
+async def list_active(session, store, limit: int, cursor: str | None) -> ListingsOut:
+    # Query builder 
+    stmt = (
+        select(Listing)
+        .where(Listing.status == "active")
+        .order_by(Listing.posted_at.desc(), Listing.id.desc())
+        .limit(limit + 1)
+        .options(selectinload(Listing.media))
+    )   
+
+    if cursor:
+        ts, id_ = decode_cursor(cursor)
+        stmt = stmt.where(tuple_(Listing.posted_at, Listing.id) < (ts, id_))
+
+    result = await session.scalars(stmt)
+    rows = list(result.all())
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+
+    return ListingsOut(
+        items=[to_summary(r, store) for r in rows],
+        next_cursor=encode_cursor(rows[-1].posted_at, rows[-1].id) if has_more else None
+    )
