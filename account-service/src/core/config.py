@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     #deepface
     face_model: str = "Facenet512"
     face_detector: str = "opencv"
-    face_match_threshold: float = 95.0
+    face_match_threshold: float = 85.0
     max_verification_attempts_per_day: int = 3
 
     #id-image
@@ -30,6 +30,6 @@ class Settings(BaseSettings):
     use_fake_extractor: bool = False
     fake_student_number: str = "24-00001"
     use_fake_matcher: bool = False       # True = skip the real model (for testing)
-    fake_match_score: float = 95.0       # score the fake matcher returns
+    fake_match_score: float = 90.0       # score the fake matcher returns
 
 settings = Settings() # pyright: ignore[reportCallIssue]
