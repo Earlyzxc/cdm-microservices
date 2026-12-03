@@ -26,5 +26,8 @@ async def health_db(db: AsyncSession = Depends(get_db)):
 async def root():
     return {"message:" "Hello World"}
 
+if settings.use_local_storage:
+    app.mount("/files", StaticFiles(directory=settings.local_storage_root), name="files")
+    
 if __name__ == "__main__":
     uvicorn.run("src.main:app", host="127.0.0.1", port=settings.port, reload=True)
