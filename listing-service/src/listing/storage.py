@@ -76,21 +76,22 @@ class B2ModerationScore:
     def __init__(self) -> None:
         self._s3 = _client(settings.b2_moderator_key_id, settings.b2_moderator_application_key)
 
-    async def promote(self, key:str) -> None:
+    async def get(self, key: str) -> bytes:
+        obj = await asyncio.to_thread(
+            self._s3.get_object, Bucket=settings.b2_bucket_quarantine, Key=key
+        )
+        return await asyncio.to_thread(obj["Body"].read)
+    
+    async def promote(self, key: str) -> None:
         await asyncio.to_thread(
             self._s3.copy_object,
             Bucket=settings.b2_bucket_listings, Key=key,
             CopySource={"Bucket": settings.b2_bucket_quarantine, "Key": key}
         )
-        # Delete the image from quarantine afterwards
+
+    async def discard(self, key: str) -> None:        # Remove from quarantine
         await asyncio.to_thread(
             self._s3.delete_object, Bucket=settings.b2_bucket_quarantine, Key=key
-        )
-
-    async def reject(self, key:str) -> None:
-        await asyncio.to_thread(
-            self._s3.delete_object,
-            Bucket=settings.b2_bucket_quarantine, Key=key
         )
 
     def review_url(self, key: str, expires: int = 600) -> str:
