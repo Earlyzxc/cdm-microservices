@@ -35,3 +35,11 @@ class BadRequestError(ApplicationException):
 class ServiceUnavailableError(ApplicationException):
     code = "service_unavailable"
     message = "Server might be down at the moment. Please try again later."
+
+class UnsupportedMediaTypeError(ApplicationException):
+    code ="unsupported_media_type"
+    message = "Unsupported media type"
+
+class ContentTooLarge(ApplicationException):
+    code = "content_too_large"
+    message = "Payload exceeded maximum size limit"
