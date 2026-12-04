@@ -2,10 +2,13 @@ from io import BytesIO
 
 from PIL import Image, ImageOps
 
+from pillow_heif import register_heif_opener
+
 from src.core.config import settings
 from src.listing.exceptions import InvalidImageError
 
-Image.MAX_IMAGE_PIXELS = 40_000_000
+register_heif_opener()
+Image.MAX_IMAGE_PIXELS = 100_000_000
 
 def normalize_image(data: bytes) -> bytes:
     """Decode, fix orientation, strip metadata, shrink, and re-encode as JPEG."""
@@ -17,7 +20,7 @@ def normalize_image(data: bytes) -> bytes:
                 # Flatten transparency onto white instead of black
                 bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
                 img = Image.alpha_composite(bg, img.convert("RGBA")).convert("RGB")
-                
+
             else:
                 img = img.convert("RGB")                # Drops alpha and palette modes
 
