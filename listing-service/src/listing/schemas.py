@@ -42,7 +42,7 @@ class ListingSummaryOut(BaseModel):
     price: Decimal
     category: str
     condition: str
-    posted_at: datetime
+    posted_at: datetime | None
     cover_url: str 
     
 class ListingOut(BaseModel):
@@ -52,7 +52,7 @@ class ListingOut(BaseModel):
     description: str | None
     category: str
     condition: str
-    posted_at: datetime
+    posted_at: datetime | None
     images: list[ListingMediaOut]
 
 class ListingOwnerOut(BaseModel):

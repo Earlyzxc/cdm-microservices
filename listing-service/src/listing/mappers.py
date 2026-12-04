@@ -13,9 +13,7 @@ def _images(listing: Listing, store: ImageStore) -> list[ListingMediaOut]:
    
 def to_summary(listing: Listing, store: ImageStore) -> ListingSummaryOut:
     images = _images(listing, store)
-
-    assert listing.posted_at is not None # If a listing pass system check posted_at can not be null
-    
+   
     return ListingSummaryOut(
         id=listing.id,
         title=listing.title,
@@ -27,8 +25,7 @@ def to_summary(listing: Listing, store: ImageStore) -> ListingSummaryOut:
     )
 
 def to_details(listing: Listing, store: ImageStore) -> ListingOut:
-    assert listing.posted_at is not None 
-
+    
     return ListingOut(
         id=listing.id,
         title=listing.title,
@@ -41,7 +38,6 @@ def to_details(listing: Listing, store: ImageStore) -> ListingOut:
     )
 
 def to_owner(listing: Listing, store: ImageStore) -> ListingOwnerOut:
-    assert listing.posted_at is not None
 
     return ListingOwnerOut(
         id=listing.id,
@@ -56,6 +52,3 @@ def to_owner(listing: Listing, store: ImageStore) -> ListingOwnerOut:
         created_at=listing.created_at,
         images=_images(listing, store)
     )
-    
-
-    
