@@ -1,4 +1,3 @@
-# src/moderation/store.py
 import asyncio
 import shutil
 
