@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 from typing import Literal
+from pydantic import model_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,7 +24,6 @@ class Settings(BaseSettings):
     storage_backend: Literal["local", "b2"] = "local"
     storage_public_base_url: str = "http://localhost:8002/media"
     use_local_storage: bool = True # Testing, set to false on prod
-    storage_local_dir: Path
     image_max_side: int = 1600
     image_jpeg_quality: int = 85
 
@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     b2_moderator_application_key: str = ""
     
     # Images
-    allowed_types: set[str] = {"image/jpeg", "image/png"}
+    allowed_types: set[str] = {"image/jpeg", "image/png", "image/heic", "image/heif"}
     max_images_per_listing: int = 5
     max_image_bytes: int = 5 * 1024 * 1024
 
@@ -54,5 +54,16 @@ class Settings(BaseSettings):
     nsfw_pass_below: float = 0.30      # Below this = pass
     nsfw_fail_at: float = 0.70         # At or above this: fail; in between: uncertain
     fake_moderation_verdict: Literal["pass", "uncertain", "fail"] = "pass"
+
+    @model_validator(mode="after")
+    def _validate(self):
+        if self.blur_min_variance <= 0:
+            raise ValueError("blur_min_variance must be > 0")
+        if self.nsfw_pass_below >= self.nsfw_fail_at:
+            raise ValueError("nsfw_pass_below must be < nsfw_fail_at")
+        if not self.use_fake_moderation and not self.openai_api_key:
+            raise ValueError("openai_api_key is required unless use_fake_moderation is on")
+        # ... the B2 check from before ...
+        return self
 
 settings = Settings() # pyright: ignore[reportCallIssue]
