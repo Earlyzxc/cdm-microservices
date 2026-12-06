@@ -1,11 +1,8 @@
 import uvicorn
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.openapi.docs import get_swagger_ui_html
 
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.db import get_db
@@ -37,4 +34,4 @@ if settings.use_local_storage:
     app.mount("/files", StaticFiles(directory=settings.storage_local_dir), name="files")
     
 if __name__ == "__main__":
-    uvicorn.run("src.main:app", host="127.0.0.1", port=settings.port, reload=True)
+    uvicorn.run("src.main:app", host="0.0.0.0", port=settings.port, reload=True)
