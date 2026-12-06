@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, func
 
-from src.account.exceptions import UserAlreadyExistsError, InvalidCredentialsError, InvalidRefreshToken 
+from src.account.exceptions import UserAlreadyExistsError, InvalidCredentialsError, InvalidRefreshTokenError
 from src.account.models import User, RefreshToken
 from src.account.schemas import UserRegister, UserLogin
 from src.core.security import hash_password, verify_password, hash_token, generate_refresh_token
@@ -57,7 +57,7 @@ async def issue_refresh_token(session: AsyncSession, user_id: uuid.UUID) -> str:
     await session.commit()
     return token
 
-async def rotate_refresh_token(session: AsyncSession, token: str) -> tuple[uuid.UUID, str]:
+async def rotate_refresh_token(session: AsyncSession, token: str) -> tuple[User, str]:
     user_id = await session.scalar(
         update(RefreshToken)
         .where(
@@ -70,12 +70,17 @@ async def rotate_refresh_token(session: AsyncSession, token: str) -> tuple[uuid.
         )
     if user_id is None:
         await session.rollback()
-        raise InvalidRefreshToken
+        raise InvalidRefreshTokenError()
 
+    user = await session.get(User, user_id)
+    if user is None:
+        await session.rollback()
+        raise InvalidRefreshTokenError()
+    
     new_token, row = _new_refresh_row(user_id)
     session.add(row)
     await session.commit()
-    return user_id, new_token
+    return user, new_token
 
 async def revoke_refresh_token(session: AsyncSession, token: str) -> None:
     await session.execute(
