@@ -16,6 +16,6 @@ class TokenExpiredError(UnauthorizedError):
     code = "expired_token"
     message = "Expired token"
 
-class InvalidRefreshToken(UnauthorizedError):
+class InvalidRefreshTokenError(UnauthorizedError):
     code = "invalid_refresh_token"
     message = "Invalid or expired refresh token"
