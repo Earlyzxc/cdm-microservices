@@ -3,12 +3,12 @@ from src.listing.storage import ImageStore
 from src.listing.schemas import ListingMediaOut, ListingSummaryOut, ListingOut, ListingOwnerOut
 
 def _images(listing: Listing, store: ImageStore) -> list[ListingMediaOut]:
-    if listing.status != "active":
+    if listing.status != "approved":
         return []
     return [
         ListingMediaOut(position=m.position, url=store.url(m.storage_key))
         for m in listing.media
-        if m.moderation_status == "active"
+        if m.moderation_status == "approved"
     ]
    
 def to_summary(listing: Listing, store: ImageStore) -> ListingSummaryOut:
