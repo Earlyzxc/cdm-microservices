@@ -21,7 +21,7 @@ def create_access_token(user: User) -> str:
         "sub": str(user.id),
         "iat": now,
         "id_verified": user.id_verified_at is not None,
-        "exp": now + timedelta(settings.access_token_expire_minutes),
+        "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }
     return jwt.encode(payload, settings.secret_key, algorithm = settings.algorithm)
 
