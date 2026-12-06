@@ -25,4 +25,4 @@ async def health_db(db: Session = Depends(get_db)):
     return {"user": row[0], "database": row[1]}
 
 if __name__ == "__main__":
-    uvicorn.run("src.main:app", host="127.0.0.1", port=settings.port, reload=True)
+    uvicorn.run("src.main:app", host="0.0.0.0", port=settings.port, reload=True)
