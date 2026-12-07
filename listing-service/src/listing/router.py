@@ -7,15 +7,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from src.core.auth import CurrentUser, get_current_user
+from src.core.auth import CurrentUser, get_current_user, require_verified
 from src.core.db import get_db
 from src.listing.exceptions import ListingNotFoundError, ForbiddenError 
 from src.listing.dependencies import get_image_store, read_images, listing_form
 from src.listing.images import normalize_image
 from src.listing.models import Listing
-from src.listing.mappers import to_details, to_owner
-from src.listing.schemas import ListingsOut, ListingOut, ListingOwnerOut, ListingCreate
-from src.listing.services import create_listing, list_active
+from src.listing.mappers import to_details, to_owner, to_summary
+from src.listing.schemas import ListingsOut, ListingOut, ListingOwnerOut, ListingCreate, ListingSummaryOut
+from src.listing.services import create_listing, list_active, get_active_listing
 from src.listing.storage import ImageStore
 from src.moderation.services import moderate_listing 
 
@@ -27,7 +27,7 @@ async def create_listing_route(
     data: Annotated[ListingCreate, Depends(listing_form)],
     images: Annotated[list[UploadFile], File()],
     session: Annotated[AsyncSession, Depends(get_db)],
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(require_verified)],
     store: Annotated[ImageStore, Depends(get_image_store)],
 ):
     if not user.id_verified:
@@ -66,12 +66,37 @@ async def listing_detail(
     session: AsyncSession = Depends(get_db),
     store: ImageStore = Depends(get_image_store),
 ):
+    return to_details(await get_active_listing(session, listing_id), store)
+
+@router.get("/{listing_id}/summary", response_model=ListingSummaryOut)
+async def listing_summary(
+    listing_id: uuid.UUID,
+    session: AsyncSession = Depends(get_db),
+    store: ImageStore = Depends(get_image_store),
+):
+    return to_summary(await get_active_listing(session, listing_id), store)
+
+@router.patch("/{listind_id}")
+async def sold_listing(
+    listing_id: uuid.UUID,
+    session: AsyncSession = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user)
+):
     listing = await session.scalar(
         select(Listing)
-        .where(Listing.id == listing_id, Listing.status == "active")
-        .options(selectinload(Listing.media))
+        .where(Listing.id == listing_id, Listing.seller_id == user.id)
     )
     if listing is None:
         raise ListingNotFoundError()
-    
-    return to_details(listing, store)
+
+    if listing.status == "sold":
+        return listing
+
+    listing.status = "sold"
+
+    await session.commit()
+    await session.refresh(listing)
+    return listing
+
+# TBA: Delete
+# On Delete -> Trash (soft delete) -> N days then delete permanently
