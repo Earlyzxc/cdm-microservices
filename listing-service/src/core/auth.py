@@ -5,7 +5,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.core.config import settings
-from src.listing.exceptions import InvalidTokenError
+from src.listing.exceptions import InvalidTokenError, ForbiddenError
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -34,3 +34,8 @@ async def get_current_user(
         )
     except (jwt.PyJWTError, KeyError, ValueError) as exc:
         raise InvalidTokenError() from exc
+
+async def require_verified(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    if not user.id_verified:
+        raise ForbiddenError("Verify your student ID first")
+    return user
