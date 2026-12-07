@@ -9,7 +9,7 @@ from src.listing.models import Listing, ListingMedia, Category
 from src.listing.storage import ImageStore
 from src.listing.schemas import ListingsOut
 from src.listing.mappers import to_summary
-from src.exceptions.base import BadRequestError
+from src.listing.exceptions import BadRequestError, ListingNotFoundError
 
 async def create_listing(
         session: AsyncSession,
@@ -23,7 +23,7 @@ async def create_listing(
     )
 
     if category is None:
-        raise BadRequestError("Uknown Category")
+        raise BadRequestError("Unknown Category")
 
     listing_id = uuid.uuid4()
     keys: list[str] = []
@@ -56,8 +56,6 @@ async def create_listing(
         .options(selectinload(Listing.media))
     )
     return result.scalar_one()
-    
-
 
 def encode_cursor(posted_at: datetime, id_: uuid.UUID) -> str:
     return base64.urlsafe_b64encode(f"{posted_at.isoformat()}|{id_}".encode()).decode()
@@ -69,7 +67,7 @@ def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
     except Exception as exc:
         raise BadRequestError("Invalid cursor") from exc
 
-async def list_active(session, store, limit: int, cursor: str | None) -> ListingsOut:
+async def list_active(session: AsyncSession, store: ImageStore, limit: int, cursor: str | None) -> ListingsOut:
     # Query builder 
     stmt = (
         select(Listing)
@@ -92,3 +90,13 @@ async def list_active(session, store, limit: int, cursor: str | None) -> Listing
         items=[to_summary(r, store) for r in rows],
         next_cursor=encode_cursor(rows[-1].posted_at, rows[-1].id) if has_more else None
     )
+
+async def get_active_listing(session: AsyncSession, listing_id: uuid.UUID) -> Listing:
+    listing = await session.scalar(
+        select(Listing)
+        .where(Listing.id == listing_id, Listing.status == "active")
+        .options(selectinload(Listing.media))
+    )
+    if listing is None:
+        raise ListingNotFoundError()
+    return listing
