@@ -1,10 +1,10 @@
-from src.exceptions.base import ApplicationException, UnauthorizedError, BadRequestError, UnsupportedMediaTypeError, ContentTooLarge, ForbiddenError
+from src.exceptions.base import ApplicationException, UnauthorizedError, BadRequestError, UnsupportedMediaTypeError, ContentTooLarge, NotFoundError, ForbiddenError
 
 class InvalidTokenError(UnauthorizedError):
     code = "invalid_token"
     message = "Invalid token"
 
-class ListingNotFoundError(BadRequestError):
+class ListingNotFoundError(NotFoundError):
     code = "listing_not_found"
     message = "Listing not found"
 
