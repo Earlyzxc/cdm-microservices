@@ -43,10 +43,11 @@ class ListingSummaryOut(BaseModel):
     category: str
     condition: str
     posted_at: datetime | None
-    cover_url: str 
+    cover_url: str | None
     
 class ListingOut(BaseModel):
     id: uuid.UUID
+    seller_id: uuid.UUID
     title: str
     price: Decimal
     description: str | None

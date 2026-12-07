@@ -28,6 +28,7 @@ def to_details(listing: Listing, store: ImageStore) -> ListingOut:
     
     return ListingOut(
         id=listing.id,
+        seller_id=listing.seller_id,
         title=listing.title,
         price=listing.price,
         description=listing.description,
