@@ -86,9 +86,16 @@ async def list_active(session: AsyncSession, store: ImageStore, limit: int, curs
     has_more = len(rows) > limit
     rows = rows[:limit]
 
+    next_cursor = None
+    if has_more:
+        last = rows[-1]
+        if last.posted_at is None: 
+            raise RuntimeError("active listing without posted_at")
+        next_cursor = encode_cursor(last.posted_at, last.id)
+
     return ListingsOut(
         items=[to_summary(r, store) for r in rows],
-        next_cursor=encode_cursor(rows[-1].posted_at, rows[-1].id) if has_more else None
+        next_cursor=next_cursor,
     )
 
 async def get_active_listing(session: AsyncSession, listing_id: uuid.UUID) -> Listing:
