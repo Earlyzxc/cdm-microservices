@@ -10,7 +10,7 @@ from src.core.config import settings
 from src.exceptions.handlers import register_exception_handlers
 from src.listing.router import router as listing_router
 
-app = FastAPI()
+app = FastAPI(title="Listing Service")
 
 register_exception_handlers(app)
 
