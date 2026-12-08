@@ -1,4 +1,4 @@
-from src.exceptions.base import ApplicationException, UnauthorizedError, BadRequestError, UnsupportedMediaTypeError, ContentTooLarge, NotFoundError, ForbiddenError
+from src.exceptions.base import ApplicationException, ConflictError, UnauthorizedError, BadRequestError, UnsupportedMediaTypeError, ContentTooLarge, NotFoundError, ForbiddenError
 
 class InvalidTokenError(UnauthorizedError):
     code = "invalid_token"
