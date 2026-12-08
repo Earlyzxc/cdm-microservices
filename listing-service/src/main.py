@@ -1,4 +1,4 @@
-import uvicorn
+import uvicorn, logging
 from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -31,7 +31,7 @@ async def root():
     return {"message:" "Hello World"}
 
 if settings.use_local_storage:
-    app.mount("/files", StaticFiles(directory=settings.storage_local_dir), name="files")
+    app.mount("/media", StaticFiles(directory=settings.storage_local_dir / "listings"), name="media")
     
 if __name__ == "__main__":
     uvicorn.run("src.main:app", host="0.0.0.0", port=settings.port, reload=True)

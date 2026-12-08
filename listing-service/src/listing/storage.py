@@ -46,7 +46,7 @@ class B2ImageStore:
     async def put(self, key: str, data: bytes, content_type: str) -> None:
         await asyncio.to_thread(
             self._uploader.put_object,
-            Bucket=settings.b2_bucket_quarantine, Key=key, Body=data, Content_type=content_type, 
+            Bucket=settings.b2_bucket_quarantine, Key=key, Body=data, ContentType=content_type, 
         )
     # Delete Image
     async def delete(self, key: str) -> None:

@@ -21,9 +21,9 @@ class Settings(BaseSettings):
     account_service_url: str = "http://localhost:8001"
 
     # Image storage
-    storage_backend: Literal["local", "b2"] = "local"
+    storage_backend: Literal["local", "b2"] = "b2"
     storage_public_base_url: str = "http://localhost:8002/media"
-    use_local_storage: bool = True # Testing, set to false on prod
+    use_local_storage: bool = False # Testing, set to false on prod
     image_max_side: int = 1600
     image_jpeg_quality: int = 85
 
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # Moderation
     blur_min_variance: float = 100.0      # Needs more data
-    use_fake_moderation: bool = False
+    use_fake_moderation: bool = True
     human_review_enabled: bool = False
     openai_api_key: str
     openai_moderation_model: str = "omni-moderation-latest"
@@ -63,7 +63,18 @@ class Settings(BaseSettings):
             raise ValueError("nsfw_pass_below must be < nsfw_fail_at")
         if not self.use_fake_moderation and not self.openai_api_key:
             raise ValueError("openai_api_key is required unless use_fake_moderation is on")
-        # ... the B2 check from before ...
+        if self.storage_backend == "b2":
+            needed = [
+                "b2_endpoint", "b2_region", "b2_bucket_listings", "b2_bucket_quarantine",
+                "b2_uploader_key_id", "b2_uploader_application_key",
+                "b2_reader_key_id", "b2_reader_application_key",
+                "b2_moderator_key_id", "b2_moderator_application_key",   # moderation runs in-process for now
+            ]
+            missing = [n for n in needed if not getattr(self, n)]
+            if missing:
+                raise ValueError(f"STORAGE_BACKEND=b2 but missing: {', '.join(missing)}")
+            if not self.b2_endpoint.startswith("https://"):
+                raise ValueError("b2_endpoint must start with https://")
         return self
-
+    
 settings = Settings() # pyright: ignore[reportCallIssue]
