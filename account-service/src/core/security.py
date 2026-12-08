@@ -20,6 +20,7 @@ def create_access_token(user: User) -> str:
     payload = {
         "sub": str(user.id),
         "iat": now,
+        "username": user.username,
         "id_verified": user.id_verified_at is not None,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }
