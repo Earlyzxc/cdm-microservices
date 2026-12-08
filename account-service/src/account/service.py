@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, func
+from sqlalchemy import select, update, func, exists
 
 from src.account.exceptions import UserAlreadyExistsError, InvalidCredentialsError, InvalidRefreshTokenError
 from src.account.models import User, RefreshToken
@@ -41,6 +41,9 @@ async def login_user(session: AsyncSession, data: UserLogin) -> User:
         raise InvalidCredentialsError()
     
     return user
+
+async def username_taken(session: AsyncSession, username: str) -> bool:
+    return bool(await session.scalar(select(exists().where(User.username == username))))
 
 def _new_refresh_row(user_id: uuid.UUID) -> tuple[str, RefreshToken]:
     token = generate_refresh_token()

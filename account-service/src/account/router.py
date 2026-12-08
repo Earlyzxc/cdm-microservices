@@ -1,12 +1,13 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 
+from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.db import get_db
 from src.core.security import create_access_token
 from src.account.models import User
-from src.account.schemas import UserRegister, UserLogin, UserOut, Token, RefreshRequest
-from src.account.service import register_user, login_user, issue_refresh_token, rotate_refresh_token, revoke_refresh_token, revoke_all_refresh_tokens
+from src.account.schemas import UserRegister, UserLogin, UserOut, Token, RefreshRequest, Username, UsernameAvailability
+from src.account.service import username_taken, register_user, login_user, issue_refresh_token, rotate_refresh_token, revoke_refresh_token, revoke_all_refresh_tokens
 from src.account.dependencies import get_current_user
 from src.account.exceptions import InvalidRefreshTokenError
 
@@ -20,6 +21,13 @@ async def register(data: UserRegister, session: AsyncSession = Depends(get_db)):
 async def login(data: UserLogin, session: AsyncSession = Depends(get_db)):
      user = await login_user(session, data)
      return Token(access_token=create_access_token(user), refresh_token=await issue_refresh_token(session, user.id))
+
+@router.get("/username-available", response_model=UsernameAvailability)
+async def username_available(
+    username: Annotated[Username, Query()],
+    session: AsyncSession = Depends(get_db), 
+):
+    return UsernameAvailability(available=not await username_taken(session, username))
 
 @router.get("/me", response_model= UserOut)
 async def me(user: User = Depends(get_current_user)):

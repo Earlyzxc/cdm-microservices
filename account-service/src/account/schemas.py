@@ -1,5 +1,15 @@
 import uuid
-from pydantic import BaseModel, Field, ConfigDict, field_validator
+from pydantic import BaseModel, Field, ConfigDict, field_validator, StringConstraints
+
+from typing import Annotated
+
+Username = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=30, pattern=r"^[a-z0-9_]+$"),
+]
+
+class UsernameAvailability(BaseModel):
+    available: bool
 
 class UserRegister(BaseModel):
     username: str = Field(min_length=3, max_length=20, pattern=r"^[a-z0-9]+(_[a-z0-9]+)?$")
