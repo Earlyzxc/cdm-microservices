@@ -14,8 +14,6 @@ app = FastAPI(title="Listing Service")
 
 register_exception_handlers(app)
 
-app.mount("/media", StaticFiles(directory="storage/listings"), name="media")
-
 app.include_router(listing_router, prefix="/api/listing", tags=["listing"])
 
 @app.get("/health/db")
