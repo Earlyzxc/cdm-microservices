@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from src.core.auth import CurrentUser, get_current_user, require_verified
 from src.core.db import get_db
-from src.listing.exceptions import ListingNotFoundError, ForbiddenError 
+from src.listing.exceptions import ListingNotFoundError, ForbiddenError, ConflictError
 from src.listing.dependencies import get_image_store, read_images, listing_form
 from src.listing.images import normalize_image
 from src.listing.models import Listing
@@ -36,7 +36,7 @@ async def create_listing_route(
     raw = await read_images(images)
     processed = [await asyncio.to_thread(normalize_image, b) for b in raw]
 
-    listing = await create_listing(session, store, user.id, data.model_dump(), processed)
+    listing = await create_listing(session, store, user.id, user.username, data.model_dump(), processed)
 
     background.add_task(moderate_listing, listing.id)
     
@@ -76,7 +76,7 @@ async def listing_summary(
 ):
     return to_summary(await get_active_listing(session, listing_id), store)
 
-@router.patch("/{listind_id}")
+@router.patch("/{listing_id}")
 async def sold_listing(
     listing_id: uuid.UUID,
     session: AsyncSession = Depends(get_db),
@@ -92,6 +92,9 @@ async def sold_listing(
     if listing.status == "sold":
         return listing
 
+    if listing.status != "active":
+        raise ConflictError("Only active listings can be marked as sold")
+    
     listing.status = "sold"
 
     await session.commit()

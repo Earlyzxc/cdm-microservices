@@ -48,6 +48,7 @@ class ListingSummaryOut(BaseModel):
 class ListingOut(BaseModel):
     id: uuid.UUID
     seller_id: uuid.UUID
+    seller_name: str | None
     title: str
     price: Decimal
     description: str | None

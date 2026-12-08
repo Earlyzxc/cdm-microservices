@@ -41,6 +41,7 @@ class Listing(Base):
         primary_key=True, server_default=text("gen_random_uuid()")
     )
     seller_id: Mapped[uuid.UUID] = mapped_column(index=True)
+    seller_name: Mapped[str | None] = mapped_column(String(20))
     title: Mapped[str] = mapped_column(String(80))
     description: Mapped[str | None] = mapped_column(Text)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))

@@ -15,6 +15,7 @@ async def create_listing(
         session: AsyncSession,
         store: ImageStore,
         seller_id: uuid.UUID,
+        seller_name: str,
         data: dict,
         images: list[bytes]
 ) -> Listing:
@@ -34,7 +35,7 @@ async def create_listing(
             await store.put(key, img, "image/jpeg")
             keys.append(key)
 
-        listing = Listing(id=listing_id, seller_id=seller_id, **data)
+        listing = Listing(id=listing_id, seller_id=seller_id, seller_name=seller_name, **data)
         listing.media = [
             ListingMedia(storage_key=k, position=i) for i, k in enumerate(keys)
         ]
